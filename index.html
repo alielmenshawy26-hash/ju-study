@@ -40,6 +40,13 @@ header{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-
 #ecg{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round;stroke-dasharray:600;animation:beat 3s linear infinite}
 @keyframes beat{from{stroke-dashoffset:600}to{stroke-dashoffset:-600}}
 </style>
+<style>
+#sky{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#sky span{position:absolute;top:100%;opacity:.35;animation:fly linear infinite}
+@keyframes fly{to{transform:translate(var(--dx),-125vh) rotate(var(--turn))}}
+main{position:relative;z-index:1}
+</style>
+<div id="sky" aria-hidden="true"></div>
 <div id="ju"><h1>Ju ❤️🌍</h1><p>🩺 Future doctor's study board</p>
 <svg viewBox="0 0 520 50" aria-hidden="true"><path id="ecg" d="M0 25H150l12-6 10 6h18l10-20 14 40 12-26 8 6h40l12-8 14 8H520"/></svg></div>
 <header>
@@ -94,6 +101,10 @@ dialog form{display:flex;flex-direction:column;gap:10px}dialog::backdrop{backgro
 </form></dialog>
 <div id="toast" hidden><span id="msg"></span><button id="undo">Undo</button></div>
 <script>
+["🩺", "🫀", "🧠", "💊", "🧬", "💉", "❤️", "🌍"].flatMap(x=>[x,x]).forEach((x,i)=>{
+  const e=document.createElement('span');e.textContent=x;const t=18+(i*7)%17;
+  e.style.cssText='left:'+((i*37)%97)+'%;font-size:'+(22+(i*11)%26)+'px;animation-duration:'+t+'s;animation-delay:-'+((i*13)%t)+'s;--dx:'+((i%2?1:-1)*(20+(i*9)%60))+'px;--turn:'+((i%2?1:-1)*30)+'deg';
+  document.getElementById('sky').append(e)});
 (()=>{
 const $=id=>document.getElementById(id), KEY='home-dashboard-v1';
 const tasks=new Map(), cards=new Map(), queue=new Map(), pending=new Map();
