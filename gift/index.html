@@ -71,8 +71,8 @@ button.love{font:700 26px 'Dancing Script',cursive;background:#c2285f;color:#fff
 #intro .count b{font-size:20px}
 #intro .seal{width:42px;height:42px;font-size:19px}
 .photos{grid-template-columns:1fr;max-width:420px;margin-inline:auto}
-.pic div.has{aspect-ratio:auto;background:none}
-.pic img{display:block;height:auto}
+.pic div.has{display:block;aspect-ratio:auto;background:none}
+.pic img{display:block;width:100%;height:auto}
 </style>
 </head>
 <body>
@@ -109,12 +109,14 @@ async function unseal(path){
   const r=await fetch(path,{cache:'no-cache'});const buf=new Uint8Array(await r.arrayBuffer());
   return crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},KEY,buf.slice(12));
 }
-async function photo(name,box){
+async function photo(name,box,tries=3){
   try{
     const img=new Image();img.alt='Us';
     img.src=URL.createObjectURL(new Blob([await unseal('photos/'+name+'.bin')],{type:'image/jpeg'}));
     box.classList.add('has');box.replaceChildren(img);
-  }catch(e){}
+  }catch(e){
+    if(tries>1)setTimeout(()=>photo(name,box,tries-1),1500);else box.textContent='💞 refresh';
+  }
 }
 (async()=>{
   try{
