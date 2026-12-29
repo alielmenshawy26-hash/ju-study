@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>A gift ❤️</title>
+<link rel="preload" href="fonts/caveat-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/caveat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -93,8 +95,8 @@ body.reading #sky{opacity:.3}
 .story .seven{font-size:26px;letter-spacing:3px}
 .story .sign{font-family:'Hand',cursive;font-size:34px;text-align:right;background:none}
 .story .love{display:block;margin:0 auto;font-family:'Hand',cursive}
-.w{opacity:0;filter:blur(3px);transition:opacity .5s,filter .5s}
-.seen .w{opacity:1;filter:none}
+.w{opacity:0;transition:opacity .6s ease}
+.seen .w{opacity:1}
 .story .pic,.story button{opacity:0;transition:opacity .9s,transform .9s}
 .story .pic{transform:translateY(40px) rotate(var(--t));text-align:center}
 .story .pic.seen{opacity:1;transform:rotate(var(--t))}
@@ -105,6 +107,10 @@ body.reading #sky{opacity:.3}
 @keyframes nudge{50%{transform:translateY(14px)}}
 .env.ready .paper{font-size:clamp(20px,5.5vw,30px)!important;align-items:flex-start!important;padding-top:6%;white-space:nowrap}
 .story #love{margin-bottom:36px}
+#sky span{will-change:transform}
+.env i,.story .pic{backface-visibility:hidden}
+body.diving #sky{opacity:0;transition:opacity .3s}
+.env{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 </style>
 </head>
 <body>
@@ -146,7 +152,7 @@ async function photo(name,box,tries=3){
   try{
     const img=new Image();img.alt='Us';
     img.src=URL.createObjectURL(new Blob([await unseal('photos/'+name+'.bin')],{type:'image/jpeg'}));
-    box.classList.add('has');box.replaceChildren(img);
+    await img.decode();box.classList.add('has');box.replaceChildren(img);
   }catch(e){
     if(tries>1)setTimeout(()=>photo(name,box,tries-1),1500);else box.textContent='💞 refresh';
   }
@@ -168,6 +174,7 @@ async function photo(name,box,tries=3){
 })();
 
 function floatOne(){
+  if(document.hidden||document.body.classList.contains('diving')||$('sky').childElementCount>(document.body.classList.contains('reading')?6:18))return;
   const e=document.createElement('span');
   e.textContent=['❤️','💕','💗','🌸','✨','🌍'][Math.random()*6|0];
   const t=8+Math.random()*7;
@@ -219,8 +226,9 @@ function dive(n){
   const x=p.left+p.width/2,y=p.top+p.height/2;
   document.body.classList.add('diving');
   intro.style.transformOrigin=`${x-box.left}px ${y-box.top}px`;
-  intro.style.transition='transform 1.3s cubic-bezier(.6,0,.9,.4),opacity .5s .8s';
-  intro.style.transform=`translate(${innerWidth/2-x}px,${innerHeight/2-y}px) scale(12)`;
+  intro.style.willChange='transform,opacity';
+  intro.style.transition='transform 1.4s cubic-bezier(.65,0,.35,1),opacity .6s .75s';
+  intro.style.transform=`translate(${innerWidth/2-x}px,${innerHeight/2-y}px) scale(9)`;
   intro.style.opacity=0;
   setTimeout(()=>$('wash').classList.add('on'),750);
   setTimeout(()=>{
@@ -229,7 +237,10 @@ function dive(n){
     document.body.classList.remove('diving');document.body.classList.add('reading');scrollTo(0,0);
     // words appear once scrolled into view; a fast flick cannot skip any
     const items=[...story.querySelectorAll('h2,p,.pic,button')];
-    reveal=()=>items.forEach(el=>{if(el.getBoundingClientRect().top<innerHeight*.82)el.classList.add('seen');});
+    let waiting=items,queued=false;
+    reveal=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;
+      const line=innerHeight*.82,now=waiting.filter(el=>el.getBoundingClientRect().top<line);
+      now.forEach(el=>el.classList.add('seen'));waiting=waiting.filter(el=>!now.includes(el));});};
     addEventListener('scroll',reveal,{passive:true});
     $('wash').classList.remove('on');
   },1500);
@@ -252,7 +263,7 @@ function back(){
   document.querySelectorAll('.env').forEach(e=>{e.classList.remove('open','ready');e.style.animation='';});
   $('env1').querySelector('.paper').textContent='For you ❤️';$('env2').querySelector('.paper').textContent='7 years ❤️';
   [1,2].forEach(n=>{if(!$('env'+n).classList.contains('locked'))$('lockText'+n).textContent=NAMES[n]+' — tap to open';});
-  const intro=$('intro');intro.style.transition='none';intro.style.transform='';
+  const intro=$('intro');intro.style.willChange='';intro.style.transition='none';intro.style.transform='';
   intro.style.display='flex';intro.style.opacity=1;scrollTo(0,0);
   requestAnimationFrame(()=>intro.style.transition='');
 }
