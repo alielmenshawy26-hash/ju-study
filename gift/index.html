@@ -73,6 +73,37 @@ button.love{font:700 26px 'Dancing Script',cursive;background:#c2285f;color:#fff
 .photos{grid-template-columns:1fr;max-width:420px;margin-inline:auto}
 .pic div.has{display:block;aspect-ratio:auto;background:none}
 .pic img{display:block;width:100%;height:auto}
+
+@font-face{font-family:'Hand';src:url(fonts/caveat-latin-500-normal.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Hand';src:url(fonts/caveat-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+body.diving{overflow:hidden}
+#wash{position:fixed;inset:0;z-index:8;background:#f8efdc;opacity:0;pointer-events:none;transition:opacity .7s}
+#wash.on{opacity:1}
+.env.ready{z-index:3}
+.env.ready .paper{box-shadow:0 0 30px #fff9}
+body.reading{color:#3b2a4a;background:#f8efdc}
+body.reading::before{background:radial-gradient(circle at 20% 15%,#fffaf0,transparent 45%),radial-gradient(circle at 85% 70%,#efe0c0,transparent 40%),linear-gradient(#f9f1df,#f4e7cc)}
+body.reading #sky{opacity:.3}
+.story{font-family:'Hand','Dancing Script',cursive;max-width:640px;padding:0 24px 35vh 40px;text-align:left;position:relative}
+.story::before{content:'';position:absolute;top:0;bottom:0;left:24px;width:2px;background:#d9778f66}
+.story .card,.story .card.show{background:none;box-shadow:none;border-radius:0;padding:0;margin:0 0 56px;opacity:1;transform:none}
+.story h2{font-family:'Hand',cursive;font-weight:700;font-size:clamp(38px,9vw,52px);line-height:1.15;color:#a62a5c;margin-bottom:18px}
+.story p{font-weight:500;font-size:clamp(25px,6.4vw,29px);line-height:38px;margin-bottom:38px;background:repeating-linear-gradient(transparent 0 36px,#8aa4c838 36px 37px,transparent 37px 38px)}
+.story p:empty{display:none}
+.story .seven{font-size:26px;letter-spacing:3px}
+.story .sign{font-family:'Hand',cursive;font-size:34px;text-align:right;background:none}
+.story .love{display:block;margin:0 auto;font-family:'Hand',cursive}
+.w{opacity:0;filter:blur(3px);transition:opacity .5s,filter .5s}
+.seen .w{opacity:1;filter:none}
+.story .pic,.story button{opacity:0;transition:opacity .9s,transform .9s}
+.story .pic{transform:translateY(40px) rotate(var(--t));text-align:center}
+.story .pic.seen{opacity:1;transform:rotate(var(--t))}
+.story button.seen{opacity:1}
+.story .pic figcaption{font-family:'Hand',cursive;font-size:26px}
+.hint{height:100vh;height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:36px;color:#a62a5c;text-align:center}
+.hint span{font-size:40px;animation:nudge 1.4s infinite}
+@keyframes nudge{50%{transform:translateY(14px)}}
+.env.ready .paper{font-size:clamp(20px,5.5vw,30px)!important;align-items:flex-start!important;padding-top:6%;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -98,6 +129,7 @@ button.love{font:700 26px 'Dancing Script',cursive;background:#c2285f;color:#fff
 </section>
 
 <div id="letters"></div>
+<div id="wash"></div>
 <p id="private" style="display:none;min-height:100vh;padding:40vh 20px 0;color:#ffe3ee">🔒 This gift is private.</p>
 
 <script>
@@ -159,15 +191,47 @@ function tickFx(){
 }
 function show(n){for(let i=0;i<n;i++)setTimeout(()=>burst(innerWidth*(.15+Math.random()*.7),innerHeight*(.1+Math.random()*.45)),i*350);}
 
+// Step 1: the envelope opens. Step 2: tap the letter and dive inside.
+let ready=0,reveal;
 function open(n){
   const env=$('env'+n);
   env.classList.add('open');env.style.animation='none';
-  setTimeout(()=>{$('intro').style.opacity=0;show(5);},2100);
+  setTimeout(()=>{ready=n;env.classList.add('ready');
+    env.querySelector('.paper').textContent='Tap to read 💌';$('lockText'+n).textContent='Tap the letter to go inside';show(2);},1800);
+}
+function writeIn(story){
+  if(story.dataset.done)return;story.dataset.done=1;
+  story.querySelectorAll('h2,p').forEach(el=>{
+    const words=el.textContent.split(/(\s+)/);let i=0;el.textContent='';
+    for(const w of words){
+      if(!w.trim()){el.append(w);continue;}
+      const sp=document.createElement('span');sp.className='w';sp.textContent=w;
+      sp.style.transitionDelay=Math.min(i++*55,2600)+'ms';el.append(sp);
+    }
+  });
+  const h=document.createElement('div');h.className='hint';h.innerHTML='Scroll down, slowly<span>↓</span>';story.prepend(h);
+}
+function dive(n){
+  ready=0;
+  const intro=$('intro'),paper=$('env'+n).querySelector('.paper');
+  const p=paper.getBoundingClientRect(),box=intro.getBoundingClientRect();
+  const x=p.left+p.width/2,y=p.top+p.height/2;
+  document.body.classList.add('diving');
+  intro.style.transformOrigin=`${x-box.left}px ${y-box.top}px`;
+  intro.style.transition='transform 1.3s cubic-bezier(.6,0,.9,.4),opacity .5s .8s';
+  intro.style.transform=`translate(${innerWidth/2-x}px,${innerHeight/2-y}px) scale(12)`;
+  intro.style.opacity=0;
+  setTimeout(()=>$('wash').classList.add('on'),750);
   setTimeout(()=>{
-    $('intro').style.display='none';$('story'+n).style.display='block';scrollTo(0,0);
-    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show');io.unobserve(e.target);}}),{threshold:.12});
-    $('story'+n).querySelectorAll('.card').forEach(c=>io.observe(c));
-  },2900);
+    intro.style.display='none';
+    const story=$('story'+n);writeIn(story);story.style.display='block';
+    document.body.classList.remove('diving');document.body.classList.add('reading');scrollTo(0,0);
+    // words appear once scrolled into view; a fast flick cannot skip any
+    const items=[...story.querySelectorAll('h2,p,.pic,button')];
+    reveal=()=>items.forEach(el=>{if(el.getBoundingClientRect().top<innerHeight*.82)el.classList.add('seen');});
+    addEventListener('scroll',reveal,{passive:true});
+    $('wash').classList.remove('on');
+  },1500);
 }
 let busy=false;
 const WAIT={1:'Not yet, my love. Wait for the new year ✨',2:'Not yet, my love. Wait for our day ❤️'};
@@ -177,13 +241,19 @@ const WAIT={1:'Not yet, my love. Wait for the new year ✨',2:'Not yet, my love.
     env.classList.remove('shake');void env.offsetWidth;env.classList.add('shake');
     $('lockText'+n).textContent=WAIT[n];return;
   }
+  if(ready===n){dive(n);return;}
   if(!busy){busy=true;open(n);}
 });
 function back(){
-  busy=false;
+  busy=false;ready=0;removeEventListener('scroll',reveal);
+  document.body.classList.remove('reading');
   document.querySelectorAll('.story').forEach(m=>m.style.display='none');
-  document.querySelectorAll('.env').forEach(e=>{e.classList.remove('open');e.style.animation='';});
-  $('intro').style.display='flex';$('intro').style.opacity=1;scrollTo(0,0);
+  document.querySelectorAll('.env').forEach(e=>{e.classList.remove('open','ready');e.style.animation='';});
+  $('env1').querySelector('.paper').textContent='For you ❤️';$('env2').querySelector('.paper').textContent='7 years ❤️';
+  [1,2].forEach(n=>{if(!$('env'+n).classList.contains('locked'))$('lockText'+n).textContent=NAMES[n]+' — tap to open';});
+  const intro=$('intro');intro.style.transition='none';intro.style.transform='';
+  intro.style.display='flex';intro.style.opacity=1;scrollTo(0,0);
+  requestAnimationFrame(()=>intro.style.transition='');
 }
 
 // Unlock times, Cairo time. Add ?peek to the address to preview early.
