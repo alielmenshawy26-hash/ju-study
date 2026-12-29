@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>A gift ❤️</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;font-family:'Cormorant Garamond',Georgia,serif;color:#5a1833;text-align:center;overflow-x:hidden;
+ background:#2a0a1f}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradient(160deg,#2a0a1f,#6d1b43 55%,#c2467a)}
+h1,h2,.script{font-family:'Dancing Script',cursive}
+#sky{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+#sky span{position:absolute;bottom:-40px;animation:rise linear forwards;opacity:.75}
+@keyframes rise{to{transform:translateY(-115vh) translateX(var(--dx)) rotate(var(--r))}}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+
+#intro{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:36px 16px;color:#ffe3ee;transition:opacity .8s}
+#intro h1{font-size:clamp(34px,8vw,60px)}
+.env{position:relative;margin-bottom:12px;width:min(74vw,340px);aspect-ratio:3/2;cursor:pointer;border:0;background:none;perspective:1000px;animation:float 3s ease-in-out infinite;transition:transform 1s}
+@keyframes float{50%{transform:translateY(-12px)}}
+.env i{position:absolute;inset:0;display:block}
+.back{background:#d9668f;border-radius:12px;box-shadow:0 30px 60px #0006}
+.paper{inset:8% 7%!important;background:#fff8f3;border-radius:8px;z-index:1;display:flex!important;align-items:center;justify-content:center;font:700 clamp(30px,8vw,46px) 'Dancing Script',cursive;color:#a62a5c;transition:transform 1s .7s}
+.front{z-index:2;background:linear-gradient(#f493b4,#ee7fa5);border-radius:12px;clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%)}
+.flap{z-index:3;background:linear-gradient(#ffabc6,#f58ab0);clip-path:polygon(0 0,100% 0,50% 60%);transform-origin:top;transition:transform .8s,z-index 0s .4s}
+.seal{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);z-index:4;width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e0476f,#8c0f36);box-shadow:0 5px 12px #0005;display:grid;place-items:center;font-size:30px;animation:beat 1.2s infinite;transition:opacity .3s}
+@keyframes beat{15%{transform:translate(-50%,-50%) scale(1.15)}30%{transform:translate(-50%,-50%) scale(1)}}
+.open .flap{transform:rotateX(180deg);z-index:0}
+.open .seal{opacity:0}
+.open .paper{transform:translateY(-62%)}
+
+.story{display:none;max-width:720px;margin:0 auto;padding:50px 18px 70px}
+.card{background:#fff8f3;border-radius:22px;padding:34px 24px;margin-bottom:34px;box-shadow:0 20px 50px #0005;opacity:0;transform:translateY(50px) scale(.97);transition:opacity .9s,transform .9s}
+.card.show{opacity:1;transform:none}
+h2{font-size:clamp(32px,7vw,46px);color:#a62a5c;margin-bottom:16px}
+p{font-size:clamp(20px,4.6vw,23px);line-height:1.6;margin-bottom:14px}
+.sign{font-size:30px;color:#a62a5c}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:22px 16px;margin-bottom:38px}
+.pic{background:#fff;padding:10px 10px 14px;box-shadow:0 14px 30px #0006;transform:rotate(var(--t));transition:transform .4s;cursor:pointer}
+.pic:active,.pic:hover{transform:rotate(0) scale(1.05)}
+.pic div{aspect-ratio:4/5;background:linear-gradient(135deg,#ffd3e1,#f7a1bf);display:grid;place-items:center;font-size:44px;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover}
+.pic figcaption{font:600 21px 'Dancing Script',cursive;padding-top:8px}
+#intro .script{font-size:24px}
+.locked i{filter:saturate(.35) brightness(.8)}
+.shake{animation:shake .5s!important}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.count{width:min(86vw,340px);margin-inline:auto!important;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}
+.count div{background:linear-gradient(#c2467a,#8c1e4f);color:#fff;border-radius:14px;padding:12px 2px;font-size:15px}
+.count b{display:block;font-size:clamp(28px,8vw,44px);font-variant-numeric:tabular-nums}
+.seven{font-size:30px;letter-spacing:4px}
+button.love{font:700 26px 'Dancing Script',cursive;background:#c2285f;color:#fff;border:0;border-radius:40px;padding:14px 34px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.env,.seal{animation:none}}
+/* both envelopes on one screen */
+#intro{min-height:100vh;min-height:100svh;gap:14px;padding:14px 12px}
+#intro h1{font-size:clamp(28px,7vw,48px)}
+#intro .env{width:min(70vw,340px,34vh);width:min(70vw,340px,34svh);margin-bottom:6px}
+#intro .script{font-size:20px}
+#intro .count{margin-top:8px}
+#intro .count div{padding:6px 2px;font-size:13px}
+#intro .count b{font-size:26px}
+#intro .seal{width:52px;height:52px;font-size:23px}
+#intro{gap:10px}
+#intro .env{width:min(66vw,320px,25vh);width:min(66vw,320px,25svh);margin-bottom:4px}
+#intro .script{font-size:18px}
+#intro .count{margin-top:4px;width:min(80vw,300px)}
+#intro .count div{padding:3px 2px;font-size:12px;border-radius:10px}
+#intro .count b{font-size:20px}
+#intro .seal{width:42px;height:42px;font-size:19px}
+.photos{grid-template-columns:1fr;max-width:420px;margin-inline:auto}
+.pic div.has{aspect-ratio:auto;background:none}
+.pic img{display:block;height:auto}
+</style>
+</head>
+<body>
+<div id="sky"></div>
+<canvas id="fx"></canvas>
+
+<section id="intro">
+  <h1>Two letters for you</h1>
+  <div>
+    <button class="env locked" id="env1" aria-label="New Year envelope">
+      <i class="back"></i><i class="paper">For you ❤️</i><i class="front"></i><i class="flap"></i><span class="seal">🔒</span>
+    </button>
+    <p class="script" id="lockText1">1 · Our new year — locked</p>
+    <div class="count" id="count1"><div><b class="d">0</b>days</div><div><b class="h">0</b>hours</div><div><b class="m">0</b>min</div><div><b class="s">0</b>sec</div></div>
+  </div>
+  <div>
+    <button class="env locked" id="env2" aria-label="Anniversary envelope">
+      <i class="back"></i><i class="paper">7 years ❤️</i><i class="front"></i><i class="flap"></i><span class="seal">🔒</span>
+    </button>
+    <p class="script" id="lockText2">2 · Our anniversary — locked</p>
+    <div class="count" id="count2"><div><b class="d">0</b>days</div><div><b class="h">0</b>hours</div><div><b class="m">0</b>min</div><div><b class="s">0</b>sec</div></div>
+  </div>
+</section>
+
+<div id="letters"></div>
+<p id="private" style="display:none;min-height:100vh;padding:40vh 20px 0;color:#ffe3ee">🔒 This gift is private.</p>
+
+<script>
+// Letters and photos are encrypted (*.bin). The key is after #k= in the private link, never in this repo.
+const $=id=>document.getElementById(id);
+const b64=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+let KEY;
+async function unseal(path){
+  const r=await fetch(path,{cache:'no-cache'});const buf=new Uint8Array(await r.arrayBuffer());
+  return crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},KEY,buf.slice(12));
+}
+async function photo(name,box){
+  try{
+    const img=new Image();img.alt='Us';
+    img.src=URL.createObjectURL(new Blob([await unseal('photos/'+name+'.bin')],{type:'image/jpeg'}));
+    box.classList.add('has');box.replaceChildren(img);
+  }catch(e){}
+}
+(async()=>{
+  try{
+    const k=new URLSearchParams(location.hash.slice(1)).get('k');
+    KEY=await crypto.subtle.importKey('raw',b64(k),'AES-GCM',false,['decrypt']);
+    $('letters').innerHTML=new TextDecoder().decode(await unseal('letters.bin'));
+  }catch(e){$('intro').style.display='none';$('private').style.display='block';return;}
+  document.querySelectorAll('.photos').forEach(box=>box.dataset.p.split(';').forEach((x,i)=>{
+    const [name,c]=x.split('|'),f=document.createElement('figure');
+    f.className='pic';f.style.setProperty('--t',(i%2?2:-2)+'deg');
+    f.innerHTML='<div>💞</div><figcaption></figcaption>';f.lastChild.textContent=c;
+    photo(name,f.firstChild);box.append(f);
+  }));
+  document.querySelectorAll('.back-btn').forEach(b=>b.onclick=back);
+  $('love').onclick=()=>{show(7);$('love').textContent='I knew it ❤️';};
+})();
+
+function floatOne(){
+  const e=document.createElement('span');
+  e.textContent=['❤️','💕','💗','🌸','✨','🌍'][Math.random()*6|0];
+  const t=8+Math.random()*7;
+  e.style.cssText=`left:${Math.random()*100}%;font-size:${14+Math.random()*20}px;animation-duration:${t}s;--dx:${Math.random()*100-50}px;--r:${Math.random()*80-40}deg`;
+  $('sky').append(e);setTimeout(()=>e.remove(),t*1000);
+}
+setInterval(floatOne,450);for(let i=0;i<6;i++)floatOne();
+
+const cv=$('fx'),g=cv.getContext('2d');let bits=[],running=false;
+function burst(x,y){
+  cv.width=innerWidth;cv.height=innerHeight;
+  const hue=300+Math.random()*100;
+  for(let i=0;i<70;i++){const a=Math.random()*7,v=1+Math.random()*5;
+    bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:60+Math.random()*30,c:`hsl(${hue+Math.random()*30},95%,70%)`});}
+  if(!running){running=true;tickFx();}
+}
+function tickFx(){
+  g.clearRect(0,0,cv.width,cv.height);
+  bits=bits.filter(p=>--p.life>0);
+  for(const p of bits){p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.vx*=.98;g.globalAlpha=Math.min(1,p.life/40);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,3,0,7);g.fill();}
+  if(bits.length)requestAnimationFrame(tickFx);else running=false;
+}
+function show(n){for(let i=0;i<n;i++)setTimeout(()=>burst(innerWidth*(.15+Math.random()*.7),innerHeight*(.1+Math.random()*.45)),i*350);}
+
+function open(n){
+  const env=$('env'+n);
+  env.classList.add('open');env.style.animation='none';
+  setTimeout(()=>{$('intro').style.opacity=0;show(5);},2100);
+  setTimeout(()=>{
+    $('intro').style.display='none';$('story'+n).style.display='block';scrollTo(0,0);
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show');io.unobserve(e.target);}}),{threshold:.12});
+    $('story'+n).querySelectorAll('.card').forEach(c=>io.observe(c));
+  },2900);
+}
+let busy=false;
+const WAIT={1:'Not yet, my love. Wait for the new year ✨',2:'Not yet, my love. Wait for our day ❤️'};
+[1,2].forEach(n=>$('env'+n).onclick=()=>{
+  const env=$('env'+n);
+  if(env.classList.contains('locked')){
+    env.classList.remove('shake');void env.offsetWidth;env.classList.add('shake');
+    $('lockText'+n).textContent=WAIT[n];return;
+  }
+  if(!busy){busy=true;open(n);}
+});
+function back(){
+  busy=false;
+  document.querySelectorAll('.story').forEach(m=>m.style.display='none');
+  document.querySelectorAll('.env').forEach(e=>{e.classList.remove('open');e.style.animation='';});
+  $('intro').style.display='flex';$('intro').style.opacity=1;scrollTo(0,0);
+}
+
+// Unlock times, Cairo time. Add ?peek to the address to preview early.
+const TARGETS={1:new Date('2027-01-01T00:00:00+02:00').getTime(),2:new Date('2027-01-02T00:00:00+02:00').getTime()};
+const NAMES={1:'1 · Our new year',2:'2 · Our anniversary'};
+const PEEK=new URLSearchParams(location.search).has('peek');
+function unlock(n){
+  const env=$('env'+n);
+  env.classList.remove('locked','shake');env.querySelector('.seal').textContent='❤️';
+  $('lockText'+n).textContent=NAMES[n]+' — tap to open';$('count'+n).style.display='none';show(2);
+}
+function count(){
+  for(const n of [1,2]){
+    if(!$('env'+n).classList.contains('locked'))continue;
+    const s=Math.max(0,Math.ceil((TARGETS[n]-Date.now())/1000)),c=$('count'+n);
+    if(PEEK||s===0){unlock(n);continue;}
+    c.querySelector('.d').textContent=s/86400|0;c.querySelector('.h').textContent=(s%86400)/3600|0;
+    c.querySelector('.m').textContent=(s%3600)/60|0;c.querySelector('.s').textContent=s%60;
+  }
+}
+count();setInterval(count,1000);
+</script>
+</body>
+</html>
