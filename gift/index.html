@@ -170,7 +170,26 @@ async function photo(name,box,tries=3){
     photo(name,f.firstChild);box.append(f);
   }));
   document.querySelectorAll('.back-btn').forEach(b=>b.onclick=back);
-  $('love').onclick=()=>{show(7);$('love').textContent='I knew it ❤️';};
+  let loveClicks=0;
+  const loveButton=$('love');loveButton.textContent='Do you love me? ❤️';
+  loveButton.onclick=async()=>{
+    loveClicks++;
+    if(loveClicks===1){show(2);loveButton.textContent='I was sure ❤️';return;}
+    if(loveClicks===2){show(2);loveButton.textContent='Okay, enough!! 😂';return;}
+    loveButton.disabled=true;
+    try{
+      let secret=$('secret-note');
+      if(!secret){
+        const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64('S0W8yHae96RV5Qx_')},KEY,b64('ZiVrB7cU1qF8gHrQv8LXF0rFu4swKL8G6npUY-VA1BOd1xkh_bWM18I7xvExAk0EzDOesIjZ1oplg2D_cZeuYMulZHJ8hZr_QciUoiSDEi0FLo7WdifwqIG11RxdULksnpEX6hL96qTsTNyC6a9z6jhHxBdPlVU1byFtFLtWxRae8I8XE2SSGPlMV_j4ssyBxdDcMLkrqXrjA0eE25K7896iJA4nd2ynRxj7h0JiPuKuUNfAfTgFDoxLjfwaXSJo2Pa8N0Wd8b4JKF8PdYx8eAM-nLSnesH0FBJL1S4S8T-b3X1lJweSVLMNQJwKnvSVdpdaEfMgAbYllfjEdkwsxi_81fYjlTQ-RdbujdcYhuQO8z3T6KaZcWgZOH1aTUDlC0fKXw'));
+        secret=document.createElement('section');secret.id='secret-note';secret.setAttribute('role','status');secret.style.cssText='margin:28px 0 40px;padding:24px 18px;border:1px solid #d9778f66;border-radius:16px;background:#fffaf0';
+        const title=document.createElement('h2');title.textContent='A little secret, just for you ❤️';
+        const message=document.createElement('p');message.textContent=new TextDecoder().decode(plain);
+        secret.append(title,message);loveButton.after(secret);
+        if(!matchMedia('(prefers-reduced-motion: reduce)').matches)secret.animate([{opacity:0,transform:'translateY(20px)'},{opacity:1,transform:'translateY(0)'}],{duration:700,fill:'both'});
+      }
+      loveButton.textContent='You found my secret 💌';secret.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'center'});show(7);
+    }catch(e){loveClicks=2;loveButton.disabled=false;loveButton.textContent='Tap to try again 💌';}
+  };
 })();
 
 function floatOne(){
