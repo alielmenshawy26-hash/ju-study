@@ -118,7 +118,7 @@ body.diving #sky{opacity:0;transition:opacity .3s}
 <canvas id="fx"></canvas>
 
 <section id="intro">
-  <h1>Two letters for you</h1><p style="font:14px/1.5 Georgia,serif;max-width:420px;color:#ffe3ee">Ali will be notified when you open a letter or the secret message ❤️ Only the opening time is recorded.</p><p id="receiptStatus" role="status" aria-live="polite" style="font-size:14px"></p>
+  <h1>Two letters for you</h1><p style="font:14px/1.5 Georgia,serif;max-width:420px;color:#ffe3ee">Ali can see when you open content in this gift ❤️ Only the opening time is recorded.</p><p id="receiptStatus" role="status" aria-live="polite" style="font-size:14px"></p>
   <div>
     <button class="env locked" id="env1" aria-label="New Year envelope">
       <i class="back"></i><i class="paper">For you ❤️</i><i class="front"></i><i class="flap"></i><span class="seal">🔒</span>
@@ -189,7 +189,7 @@ async function photo(name,box,tries=3){
   document.querySelectorAll('.back-btn').forEach(b=>b.onclick=back);
   let loveClicks=0;
   const loveButton=$('love');loveButton.textContent='Do you love me? ❤️';
-  const receiptNote=document.createElement('p');receiptNote.textContent='Opening the secret message lets Ali know you opened it ❤️';receiptNote.style.cssText='font:14px/1.5 Georgia,serif;text-align:center;background:none;margin-bottom:20px';loveButton.before(receiptNote);
+
   loveButton.onclick=async()=>{
     loveClicks++;
     if(loveClicks===1){show(2);loveButton.textContent='I was sure ❤️';return;}
