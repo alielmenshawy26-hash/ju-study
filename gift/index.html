@@ -111,6 +111,13 @@ body.reading #sky{opacity:.3}
 .env i,.story .pic{backface-visibility:hidden}
 body.diving #sky{opacity:0;transition:opacity .3s}
 .env{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+
+/* Reveal whole paragraphs without thousands of animated word nodes. */
+.reveal-text{opacity:0;transition:opacity .35s ease}
+.reveal-text.seen{opacity:1}
+.story .pic,.story button{transition:opacity .4s ease,transform .4s ease}
+body.reading #sky,body.reading #fx{display:none}
+@media(prefers-reduced-motion:reduce){.reveal-text{opacity:1;transition:none}.hint span{animation:none}}
 </style>
 </head>
 <body>
@@ -167,7 +174,7 @@ async function unseal(path){
 }
 async function photo(name,box,tries=3){
   try{
-    const img=new Image();img.alt='Us';
+    const img=new Image();img.alt='Us';img.decoding='async';
     img.src=URL.createObjectURL(new Blob([await unseal('photos/'+name+'.bin')],{type:'image/jpeg'}));
     await img.decode();box.classList.add('has');box.replaceChildren(img);
   }catch(e){
@@ -180,11 +187,14 @@ async function photo(name,box,tries=3){
     KEY=await crypto.subtle.importKey('raw',b64(k),'AES-GCM',false,['decrypt']);
     $('letters').innerHTML=new TextDecoder().decode(await unseal('letters.bin'));
   }catch(e){$('intro').style.display='none';$('private').style.display='block';return;}
+  const photoObserver=('IntersectionObserver' in window)?new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{if(entry.isIntersecting){const figure=entry.target;photo(figure.dataset.photo,figure.firstChild);photoObserver.unobserve(figure);}});
+  },{rootMargin:'600px 0px'}):null;
   document.querySelectorAll('.photos').forEach(box=>box.dataset.p.split(';').forEach((x,i)=>{
     const [name,c]=x.split('|'),f=document.createElement('figure');
     f.className='pic';f.style.setProperty('--t',(i%2?2:-2)+'deg');
     f.innerHTML='<div>💞</div><figcaption></figcaption>';f.lastChild.textContent=c;
-    photo(name,f.firstChild);box.append(f);
+    f.dataset.photo=name;box.append(f);if(photoObserver)photoObserver.observe(f);else photo(name,f.firstChild);
   }));
   document.querySelectorAll('.back-btn').forEach(b=>b.onclick=back);
   let loveClicks=0;
@@ -211,20 +221,21 @@ async function photo(name,box,tries=3){
 })();
 
 function floatOne(){
-  if(document.hidden||document.body.classList.contains('diving')||$('sky').childElementCount>(document.body.classList.contains('reading')?6:18))return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||document.hidden||document.body.classList.contains('diving')||document.body.classList.contains('reading')||$('sky').childElementCount>=8)return;
   const e=document.createElement('span');
   e.textContent=['❤️','💕','💗','🌸','✨','🌍'][Math.random()*6|0];
   const t=8+Math.random()*7;
   e.style.cssText=`left:${Math.random()*100}%;font-size:${14+Math.random()*20}px;animation-duration:${t}s;--dx:${Math.random()*100-50}px;--r:${Math.random()*80-40}deg`;
   $('sky').append(e);setTimeout(()=>e.remove(),t*1000);
 }
-setInterval(floatOne,450);for(let i=0;i<6;i++)floatOne();
+setInterval(floatOne,1000);for(let i=0;i<3;i++)floatOne();
 
 const cv=$('fx'),g=cv.getContext('2d');let bits=[],running=false;
 function burst(x,y){
-  cv.width=innerWidth;cv.height=innerHeight;
+  if(document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(cv.width!==innerWidth||cv.height!==innerHeight){cv.width=innerWidth;cv.height=innerHeight;}
   const hue=300+Math.random()*100;
-  for(let i=0;i<70;i++){const a=Math.random()*7,v=1+Math.random()*5;
+  for(let i=0;i<24;i++){const a=Math.random()*7,v=1+Math.random()*5;
     bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:60+Math.random()*30,c:`hsl(${hue+Math.random()*30},95%,70%)`});}
   if(!running){running=true;tickFx();}
 }
@@ -234,10 +245,11 @@ function tickFx(){
   for(const p of bits){p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.vx*=.98;g.globalAlpha=Math.min(1,p.life/40);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,3,0,7);g.fill();}
   if(bits.length)requestAnimationFrame(tickFx);else running=false;
 }
-function show(n){for(let i=0;i<n;i++)setTimeout(()=>burst(innerWidth*(.15+Math.random()*.7),innerHeight*(.1+Math.random()*.45)),i*350);}
+function show(n){if(document.body.classList.contains('diving')||document.body.classList.contains('reading'))return;for(let i=0;i<Math.min(n,2);i++)setTimeout(()=>burst(innerWidth*(.15+Math.random()*.7),innerHeight*(.1+Math.random()*.45)),i*350);}
 
 // Step 1: the envelope opens. Step 2: tap the letter and dive inside.
 let ready=0,reveal;
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function open(n){
   const env=$('env'+n);
   env.classList.add('open');env.style.animation='none';
@@ -246,22 +258,24 @@ function open(n){
 }
 function writeIn(story){
   if(story.dataset.done)return;story.dataset.done=1;
-  story.querySelectorAll('h2,p').forEach(el=>{
-    const words=el.textContent.split(/(\s+)/);let i=0;el.textContent='';
-    for(const w of words){
-      if(!w.trim()){el.append(w);continue;}
-      const sp=document.createElement('span');sp.className='w';sp.textContent=w;
-      sp.style.transitionDelay=Math.min(i++*55,2600)+'ms';el.append(sp);
-    }
-  });
+  story.querySelectorAll('h2,p').forEach(el=>el.classList.add('reveal-text'));
   const h=document.createElement('div');h.className='hint';h.innerHTML='Scroll down, slowly<span>↓</span>';story.prepend(h);
+}
+function observeStory(story){
+  if(reveal)reveal.disconnect();
+  const items=[...story.querySelectorAll('h2,p,.pic,button')];
+  if(reduceMotion||!('IntersectionObserver' in window)){items.forEach(el=>el.classList.add('seen'));return;}
+  reveal=new IntersectionObserver(entries=>{
+    for(const entry of entries){if(entry.isIntersecting){entry.target.classList.add('seen');reveal.unobserve(entry.target);}}
+  },{rootMargin:'0px 0px 80px 0px',threshold:0});
+  items.forEach(el=>{if(!el.classList.contains('seen'))reveal.observe(el);});
 }
 function dive(n){
   ready=0;
   const intro=$('intro'),paper=$('env'+n).querySelector('.paper');
   const p=paper.getBoundingClientRect(),box=intro.getBoundingClientRect();
   const x=p.left+p.width/2,y=p.top+p.height/2;
-  document.body.classList.add('diving');
+  document.body.classList.add('diving');$('sky').replaceChildren();
   intro.style.transformOrigin=`${x-box.left}px ${y-box.top}px`;
   intro.style.willChange='transform,opacity';
   intro.style.transition='transform 1.4s cubic-bezier(.65,0,.35,1),opacity .6s .75s';
@@ -269,16 +283,10 @@ function dive(n){
   intro.style.opacity=0;
   setTimeout(()=>$('wash').classList.add('on'),750);
   setTimeout(()=>{
-    intro.style.display='none';
+    intro.style.display='none';intro.style.willChange='';intro.style.transform='';bits=[];g.clearRect(0,0,cv.width,cv.height);
     const story=$('story'+n);writeIn(story);story.style.display='block';
     document.body.classList.remove('diving');document.body.classList.add('reading');scrollTo(0,0);recordOpening(n===1?'new_year':'anniversary');
-    // words appear once scrolled into view; a fast flick cannot skip any
-    const items=[...story.querySelectorAll('h2,p,.pic,button')];
-    let waiting=items,queued=false;
-    reveal=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;
-      const line=innerHeight*.82,now=waiting.filter(el=>el.getBoundingClientRect().top<line);
-      now.forEach(el=>el.classList.add('seen'));waiting=waiting.filter(el=>!now.includes(el));});};
-    addEventListener('scroll',reveal,{passive:true});
+    observeStory(story);
     $('wash').classList.remove('on');
   },1500);
 }
@@ -294,7 +302,7 @@ const WAIT={1:'Not yet, my love. Wait for the new year ✨',2:'Not yet, my love.
   if(!busy){busy=true;open(n);}
 });
 function back(){
-  busy=false;ready=0;removeEventListener('scroll',reveal);
+  busy=false;ready=0;if(reveal)reveal.disconnect();
   document.body.classList.remove('reading');
   document.querySelectorAll('.story').forEach(m=>m.style.display='none');
   document.querySelectorAll('.env').forEach(e=>{e.classList.remove('open','ready');e.style.animation='';});
