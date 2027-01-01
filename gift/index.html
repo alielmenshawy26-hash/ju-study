@@ -118,7 +118,7 @@ body.diving #sky{opacity:0;transition:opacity .3s}
 <canvas id="fx"></canvas>
 
 <section id="intro">
-  <h1>Two letters for you</h1>
+  <h1>Two letters for you</h1><p style="font:14px/1.5 Georgia,serif;max-width:420px;color:#ffe3ee">Ali will be notified when you open a letter or the secret message ❤️ Only the opening time is recorded.</p><p id="receiptStatus" role="status" aria-live="polite" style="font-size:14px"></p>
   <div>
     <button class="env locked" id="env1" aria-label="New Year envelope">
       <i class="back"></i><i class="paper">For you ❤️</i><i class="front"></i><i class="flap"></i><span class="seal">🔒</span>
@@ -144,6 +144,23 @@ body.diving #sky{opacity:0;transition:opacity .3s}
 const $=id=>document.getElementById(id);
 const b64=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 let KEY;
+
+const receiptEndpoint='https://gift-opening-status-ali-2027.slateclout2048.chatgpt.site/api/open';
+const receiptPending=new Map();let receiptKey;
+async function recordOpening(kind){
+ if(new URLSearchParams(location.search).has('peek'))return;
+ if(receiptPending.has(kind))return;
+ const id=crypto.randomUUID();receiptPending.set(kind,{id,sent:false});
+ const send=async(attempt=0)=>{
+  try{
+   if(!receiptKey){const value=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64('W0tg1EUQoSzxzYYp')},KEY,b64('xexJdoQTQQKQyZqBdkhp5sN03qp_X0RPd_RULMkHLi4X31k2Y5b4iG4UE8CK9uqHwikma5_zYB9zn2w'));receiptKey=new TextDecoder().decode(value);}
+   const response=await fetch(receiptEndpoint,{method:'POST',headers:{Authorization:'Bearer '+receiptKey,'Content-Type':'application/json'},body:JSON.stringify({kind,id}),keepalive:true});
+   if(!response.ok)throw Error('Receipt failed');
+   receiptPending.get(kind).sent=true;
+  }catch(error){if(attempt<3)setTimeout(()=>send(attempt+1),3000*(attempt+1));}
+ };send();
+}
+
 async function unseal(path){
   const r=await fetch(path,{cache:'no-cache'});const buf=new Uint8Array(await r.arrayBuffer());
   return crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},KEY,buf.slice(12));
@@ -172,6 +189,7 @@ async function photo(name,box,tries=3){
   document.querySelectorAll('.back-btn').forEach(b=>b.onclick=back);
   let loveClicks=0;
   const loveButton=$('love');loveButton.textContent='Do you love me? ❤️';
+  const receiptNote=document.createElement('p');receiptNote.textContent='Opening the secret message lets Ali know you opened it ❤️';receiptNote.style.cssText='font:14px/1.5 Georgia,serif;text-align:center;background:none;margin-bottom:20px';loveButton.before(receiptNote);
   loveButton.onclick=async()=>{
     loveClicks++;
     if(loveClicks===1){show(2);loveButton.textContent='I was sure ❤️';return;}
@@ -187,7 +205,7 @@ async function photo(name,box,tries=3){
         secret.append(title,message);loveButton.after(secret);
         if(!matchMedia('(prefers-reduced-motion: reduce)').matches)secret.animate([{opacity:0,transform:'translateY(20px)'},{opacity:1,transform:'translateY(0)'}],{duration:700,fill:'both'});
       }
-      loveButton.textContent='You found my secret 💌';secret.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'center'});show(7);
+      recordOpening('secret');loveButton.textContent='You found my secret 💌';secret.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'center'});show(7);
     }catch(e){loveClicks=2;loveButton.disabled=false;loveButton.textContent='Tap to try again 💌';}
   };
 })();
@@ -253,7 +271,7 @@ function dive(n){
   setTimeout(()=>{
     intro.style.display='none';
     const story=$('story'+n);writeIn(story);story.style.display='block';
-    document.body.classList.remove('diving');document.body.classList.add('reading');scrollTo(0,0);
+    document.body.classList.remove('diving');document.body.classList.add('reading');scrollTo(0,0);recordOpening(n===1?'new_year':'anniversary');
     // words appear once scrolled into view; a fast flick cannot skip any
     const items=[...story.querySelectorAll('h2,p,.pic,button')];
     let waiting=items,queued=false;
