@@ -116,7 +116,7 @@ body.diving #sky{opacity:0;transition:opacity .3s}
 .reveal-text{opacity:0;transition:opacity .35s ease}
 .reveal-text.seen{opacity:1}
 .story .pic,.story button{transition:opacity .4s ease,transform .4s ease}
-body.reading #sky,body.reading #fx{display:none}
+body.reading #sky{display:block;opacity:.35}body.reading #fx{display:none}
 @media(prefers-reduced-motion:reduce){.reveal-text{opacity:1;transition:none}.hint span{animation:none}}
 </style>
 </head>
@@ -221,14 +221,14 @@ async function photo(name,box,tries=3){
 })();
 
 function floatOne(){
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches||document.hidden||document.body.classList.contains('diving')||document.body.classList.contains('reading')||$('sky').childElementCount>=8)return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||document.hidden||document.body.classList.contains('diving')||$('sky').childElementCount>=(document.body.classList.contains('reading')?3:6))return;
   const e=document.createElement('span');
   e.textContent=['❤️','💕','💗','🌸','✨','🌍'][Math.random()*6|0];
   const t=8+Math.random()*7;
   e.style.cssText=`left:${Math.random()*100}%;font-size:${14+Math.random()*20}px;animation-duration:${t}s;--dx:${Math.random()*100-50}px;--r:${Math.random()*80-40}deg`;
   $('sky').append(e);setTimeout(()=>e.remove(),t*1000);
 }
-setInterval(floatOne,1000);for(let i=0;i<3;i++)floatOne();
+setInterval(floatOne,1800);for(let i=0;i<3;i++)floatOne();
 
 const cv=$('fx'),g=cv.getContext('2d');let bits=[],running=false;
 function burst(x,y){
