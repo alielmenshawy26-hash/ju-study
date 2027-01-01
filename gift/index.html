@@ -118,6 +118,12 @@ body.diving #sky{opacity:0;transition:opacity .3s}
 .story .pic,.story button{transition:opacity .4s ease,transform .4s ease}
 body.reading #sky{display:block;opacity:.35}body.reading #fx{display:none}
 @media(prefers-reduced-motion:reduce){.reveal-text{opacity:1;transition:none}.hint span{animation:none}}
+
+/* New Year retains its original word reveals and full visual effects. */
+body.reading.full-effects #sky{display:block;opacity:.3}
+body.reading.full-effects #fx{display:block}
+#story1 .pic,#story1 button{transition:opacity .9s,transform .9s}
+@media(prefers-reduced-motion:reduce){#story1 .w{opacity:1;transition:none}}
 </style>
 </head>
 <body>
@@ -220,22 +226,26 @@ async function photo(name,box,tries=3){
   };
 })();
 
+let activeStory=0,lastLightFloat=0;
 function floatOne(){
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches||document.hidden||document.body.classList.contains('diving')||$('sky').childElementCount>=(document.body.classList.contains('reading')?3:6))return;
+  const reading=document.body.classList.contains('reading'),full=activeStory===1;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||document.hidden||document.body.classList.contains('diving')||$('sky').childElementCount>=(full?(reading?6:18):(reading?3:6)))return;
+  if(!full&&Date.now()-lastLightFloat<1800)return;
+  if(!full)lastLightFloat=Date.now();
   const e=document.createElement('span');
   e.textContent=['❤️','💕','💗','🌸','✨','🌍'][Math.random()*6|0];
   const t=8+Math.random()*7;
   e.style.cssText=`left:${Math.random()*100}%;font-size:${14+Math.random()*20}px;animation-duration:${t}s;--dx:${Math.random()*100-50}px;--r:${Math.random()*80-40}deg`;
   $('sky').append(e);setTimeout(()=>e.remove(),t*1000);
 }
-setInterval(floatOne,1800);for(let i=0;i<3;i++)floatOne();
+setInterval(floatOne,450);for(let i=0;i<3;i++)floatOne();
 
 const cv=$('fx'),g=cv.getContext('2d');let bits=[],running=false;
 function burst(x,y){
   if(document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   if(cv.width!==innerWidth||cv.height!==innerHeight){cv.width=innerWidth;cv.height=innerHeight;}
   const hue=300+Math.random()*100;
-  for(let i=0;i<24;i++){const a=Math.random()*7,v=1+Math.random()*5;
+  for(let i=0;i<(activeStory===1?70:24);i++){const a=Math.random()*7,v=1+Math.random()*5;
     bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:60+Math.random()*30,c:`hsl(${hue+Math.random()*30},95%,70%)`});}
   if(!running){running=true;tickFx();}
 }
@@ -245,12 +255,13 @@ function tickFx(){
   for(const p of bits){p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.vx*=.98;g.globalAlpha=Math.min(1,p.life/40);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,3,0,7);g.fill();}
   if(bits.length)requestAnimationFrame(tickFx);else running=false;
 }
-function show(n){if(document.body.classList.contains('diving')||document.body.classList.contains('reading'))return;for(let i=0;i<Math.min(n,2);i++)setTimeout(()=>burst(innerWidth*(.15+Math.random()*.7),innerHeight*(.1+Math.random()*.45)),i*350);}
+function show(n){if(document.body.classList.contains('diving')||(document.body.classList.contains('reading')&&activeStory!==1))return;for(let i=0;i<(activeStory===1?n:Math.min(n,2));i++)setTimeout(()=>burst(innerWidth*(.15+Math.random()*.7),innerHeight*(.1+Math.random()*.45)),i*350);}
 
 // Step 1: the envelope opens. Step 2: tap the letter and dive inside.
 let ready=0,reveal;
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function open(n){
+  activeStory=n;
   const env=$('env'+n);
   env.classList.add('open');env.style.animation='none';
   setTimeout(()=>{ready=n;env.classList.add('ready');
@@ -258,7 +269,18 @@ function open(n){
 }
 function writeIn(story){
   if(story.dataset.done)return;story.dataset.done=1;
-  story.querySelectorAll('h2,p').forEach(el=>el.classList.add('reveal-text'));
+  if(story.id==='story1'){
+    story.querySelectorAll('h2,p').forEach(el=>{
+      const words=el.textContent.split(/(\s+)/);let i=0;el.textContent='';
+      for(const word of words){
+        if(!word.trim()){el.append(word);continue;}
+        const span=document.createElement('span');span.className='w';span.textContent=word;
+        span.style.transitionDelay=Math.min(i++*55,2600)+'ms';el.append(span);
+      }
+    });
+  }else{
+    story.querySelectorAll('h2,p').forEach(el=>el.classList.add('reveal-text'));
+  }
   const h=document.createElement('div');h.className='hint';h.innerHTML='Scroll down, slowly<span>↓</span>';story.prepend(h);
 }
 function observeStory(story){
@@ -267,10 +289,11 @@ function observeStory(story){
   if(reduceMotion||!('IntersectionObserver' in window)){items.forEach(el=>el.classList.add('seen'));return;}
   reveal=new IntersectionObserver(entries=>{
     for(const entry of entries){if(entry.isIntersecting){entry.target.classList.add('seen');reveal.unobserve(entry.target);}}
-  },{rootMargin:'0px 0px 80px 0px',threshold:0});
+  },{rootMargin:story.id==='story1'?'0px 0px -18% 0px':'0px 0px 80px 0px',threshold:0});
   items.forEach(el=>{if(!el.classList.contains('seen'))reveal.observe(el);});
 }
 function dive(n){
+  activeStory=n;document.body.classList.toggle('full-effects',n===1);
   ready=0;
   const intro=$('intro'),paper=$('env'+n).querySelector('.paper');
   const p=paper.getBoundingClientRect(),box=intro.getBoundingClientRect();
@@ -302,7 +325,7 @@ const WAIT={1:'Not yet, my love. Wait for the new year ✨',2:'Not yet, my love.
   if(!busy){busy=true;open(n);}
 });
 function back(){
-  busy=false;ready=0;if(reveal)reveal.disconnect();
+  busy=false;ready=0;activeStory=0;document.body.classList.remove('full-effects');if(reveal)reveal.disconnect();
   document.body.classList.remove('reading');
   document.querySelectorAll('.story').forEach(m=>m.style.display='none');
   document.querySelectorAll('.env').forEach(e=>{e.classList.remove('open','ready');e.style.animation='';});
